@@ -1,0 +1,129 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Brand tokens: colours sampled from the Tossy Farms logo. Use the token classes (bg-brand-700, text-lime-500, ...), not raw hex. */
+@theme {
+  --color-brand-50: #eef8f3;
+  --color-brand-100: #d5eee2;
+  --color-brand-200: #acdcc6;
+  --color-brand-300: #78c3a3;
+  --color-brand-400: #42a47d;
+  --color-brand-500: #1f8763;
+  --color-brand-600: #0f7656;
+  --color-brand-700: #086b4f;
+  --color-brand-800: #075540;
+  --color-brand-900: #064434;
+  --color-brand-950: #03261d;
+
+  --color-lime-300: #a6e58c;
+  --color-lime-400: #7bd75a;
+  --color-lime-500: #57cb32;
+  --color-lime-600: #44a826;
+
+  /* Paper and ink: the editorial base. Lime is an accent only. */
+  --color-cream: #f4f1e8;
+  --color-sand: #e8e2d2;
+  --color-ink: #10201a;
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  /* Serif for headlines and statements */
+  --font-serif: var(--font-editorial), ui-serif, Georgia, serif;
+  /* Montserrat: only for the TOSSY FARMS wordmark, to match the logo */
+  --font-brand: var(--font-wordmark), ui-sans-serif, system-ui, sans-serif;
+
+  --animate-marquee: marquee 45s linear infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* shadcn/ui semantic tokens, mapped onto the brand palette */
+:root {
+  --radius: 0.5rem;
+  --background: var(--color-cream);
+  --foreground: var(--color-ink);
+  --card: #ffffff;
+  --card-foreground: var(--color-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-brand-700);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-brand-50);
+  --secondary-foreground: var(--color-brand-800);
+  --muted: var(--color-sand);
+  --muted-foreground: #5b6b64;
+  --accent: var(--color-brand-50);
+  --accent-foreground: var(--color-brand-800);
+  --destructive: #c2410c;
+  --border: #d9d2c0;
+  --input: #cfc7b3;
+  --ring: var(--color-brand-500);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Anchor jumps (/products#poultry) clear the fixed header */
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif font-normal tracking-[-0.02em];
+  }
+
+  ::selection {
+    @apply bg-lime-300 text-brand-950;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee {
+    animation: none;
+  }
+}
