@@ -20,33 +20,24 @@
   --color-lime-500: #57cb32;
   --color-lime-600: #44a826;
 
-  /* Paper and ink: the editorial base. Lime is an accent only. */
-  --color-cream: #f4f1e8;
-  --color-sand: #e8e2d2;
-  --color-ink: #10201a;
+  /* Neutrals: white pages, mist for quiet panels, ink for text. Lime is a solid accent only. */
+  --color-mist: #f1f5f1;
+  --color-ink: #0b1d17;
+
+  /* 80rem of content plus its gutters: keeps text inside inset panels on the same lines as the page */
+  --container-page: 84rem;
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  /* Serif for headlines and statements */
-  --font-serif: var(--font-editorial), ui-serif, Georgia, serif;
+  /* Archivo, set slightly wide and heavy, for headlines */
+  --font-display: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
   /* Montserrat: only for the TOSSY FARMS wordmark, to match the logo */
   --font-brand: var(--font-wordmark), ui-sans-serif, system-ui, sans-serif;
-
-  --animate-marquee: marquee 45s linear infinite;
-
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
 }
 
 /* shadcn/ui semantic tokens, mapped onto the brand palette */
 :root {
-  --radius: 0.5rem;
-  --background: var(--color-cream);
+  --radius: 0.75rem;
+  --background: #ffffff;
   --foreground: var(--color-ink);
   --card: #ffffff;
   --card-foreground: var(--color-ink);
@@ -56,13 +47,13 @@
   --primary-foreground: #ffffff;
   --secondary: var(--color-brand-50);
   --secondary-foreground: var(--color-brand-800);
-  --muted: var(--color-sand);
-  --muted-foreground: #5b6b64;
+  --muted: var(--color-mist);
+  --muted-foreground: #55665f;
   --accent: var(--color-brand-50);
   --accent-foreground: var(--color-brand-800);
   --destructive: #c2410c;
-  --border: #d9d2c0;
-  --input: #cfc7b3;
+  --border: #dbe4dd;
+  --input: #b9c7be;
   --ring: var(--color-brand-500);
 }
 
@@ -98,8 +89,8 @@
 
   html {
     scroll-behavior: smooth;
-    /* Anchor jumps (/products#poultry) clear the fixed header */
-    scroll-padding-top: 6rem;
+    /* Anchor jumps (/products#poultry) clear the floating header */
+    scroll-padding-top: 7rem;
   }
 
   body {
@@ -110,7 +101,7 @@
   h2,
   h3,
   h4 {
-    @apply font-serif font-normal tracking-[-0.02em];
+    @apply font-display font-extrabold tracking-[-0.035em] font-stretch-108%;
   }
 
   ::selection {
@@ -121,9 +112,5 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .animate-marquee {
-    animation: none;
   }
 }

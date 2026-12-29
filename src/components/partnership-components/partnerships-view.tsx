@@ -1,71 +1,69 @@
 "use client";
 
+import { AosInit } from "@/components/aos-init";
 import { CtaBanner } from "@/components/cta-banner";
-import { RevealPhoto } from "@/components/motion/reveal-photo";
-import { NumberedList } from "@/components/numbered-list";
+import { FeatureTile } from "@/components/feature-tile";
+import { ScalePhoto } from "@/components/motion/scale-photo";
 import { PageHero } from "@/components/page-hero";
 import { SectionHeading } from "@/components/section-heading";
 import { GROWTH_STRATEGY, PARTNER_TYPES } from "@/lib/farm-content";
+import { cn } from "@/lib/utils";
+
+// Bars grow wider and brighter with each step of the strategy
+const GROWTH_BARS = [
+  "sm:w-[70%] bg-brand-950 text-white",
+  "sm:w-[80%] bg-brand-800 text-white",
+  "sm:w-[90%] bg-brand-600 text-white",
+  "bg-lime-500 text-brand-950",
+];
 
 export function PartnershipsView() {
   return (
     <>
+      <AosInit />
       <PageHero
         label="Partnerships"
-        title="Partnerships and *investment.*"
+        title="Partnerships and investment."
         description="Tossy Farms recognises the importance of strategic partnerships and investment in developing a sustainable and commercially successful agricultural enterprise."
-        image={{
-          src: "/farm/pigs-outdoor-pen-3.jpeg",
-          alt: "Pigs in the outdoor pen at Tossy Farms",
-          caption: "The piggery's outdoor pens",
-        }}
+        image={{ src: "/farm/pigs-outdoor-pen-3.jpeg", alt: "Pigs in the outdoor pen at Tossy Farms" }}
       />
 
-      <section className="px-4 py-24 sm:px-6 sm:py-32 lg:px-8">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5">
-            <div className="lg:sticky lg:top-28">
-              <SectionHeading
-                index="01"
-                label="Who we work with"
-                title="We welcome *partnerships and collaboration.*"
-              />
-            </div>
-          </div>
-          <NumberedList items={PARTNER_TYPES} className="lg:col-span-7" />
+      <section className="px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <SectionHeading title="We welcome partnerships and collaboration." />
+          <ul className="mt-10 grid grid-cols-1 gap-3 sm:mt-14 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+            {PARTNER_TYPES.map((item, index) => (
+              <FeatureTile key={item.title} item={item} delay={(index % 3) * 70} />
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="bg-sand/50 px-4 py-24 sm:px-6 sm:py-32 lg:px-8">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5">
-            <RevealPhoto
-              src="/farm/pigs-pair-sunlit.jpeg"
-              alt="Two pigs in a sunlit pen at Tossy Farms"
-              caption="Two pigs in a sunlit pen"
-              sizes="(min-width: 1024px) 480px, 100vw"
-              className="aspect-4/5"
-            />
-          </div>
-          <div className="lg:col-span-6 lg:col-start-7">
+      <section className="px-4 pb-20 sm:px-6 sm:pb-28 lg:px-8">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+          <ScalePhoto
+            src="/farm/weaners-group-2.jpeg"
+            alt="Weaners in their pen at Tossy Farms"
+            sizes="(min-width: 1024px) 520px, 100vw"
+            className="relative aspect-4/3 rounded-3xl lg:col-span-5 lg:aspect-auto"
+          />
+          <div className="lg:col-span-7">
             <SectionHeading
-              index="02"
-              label="Where we're going"
-              title="Our long-term *growth strategy.*"
+              title="Our long-term growth strategy."
               description="Building a viable agribusiness that creates value and delivers sustainable returns to shareholders."
             />
-            <ol className="mt-12">
+            <ol className="mt-10 space-y-3">
               {GROWTH_STRATEGY.map((step, index) => (
                 <li
                   key={step}
-                  data-aos="fade-up"
-                  data-aos-delay={index * 80}
-                  className="flex items-baseline gap-6 border-t border-ink/15 py-6 last:border-b"
+                  data-aos="fade-right"
+                  data-aos-delay={index * 90}
+                  className={cn(
+                    "flex min-h-24 items-center rounded-3xl px-6 py-5 text-xl leading-snug font-semibold sm:px-8 sm:text-2xl",
+                    GROWTH_BARS[index],
+                  )}
                 >
-                  <span className="font-serif text-4xl leading-none text-brand-700 italic">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="font-serif text-2xl leading-snug text-ink">{step}</span>
+                  {step}
                 </li>
               ))}
             </ol>
@@ -74,7 +72,7 @@ export function PartnershipsView() {
       </section>
 
       <CtaBanner
-        title="Let's grow *together.*"
+        title="Let's grow together."
         description="Investors, institutions, corporates, buyers and cooperatives: talk to us about partnership and investment opportunities at Tossy Farms."
         primary={{ label: "Discuss a partnership", href: "/contact" }}
         secondary={{ label: "About Tossy Farms", href: "/about" }}

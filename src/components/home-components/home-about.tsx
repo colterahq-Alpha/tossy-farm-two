@@ -1,76 +1,68 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 
-import { RevealPhoto } from "@/components/motion/reveal-photo";
-import { RevealText } from "@/components/motion/reveal-text";
+import { ScalePhoto } from "@/components/motion/scale-photo";
 import { SectionHeading } from "@/components/section-heading";
+import { Button } from "@/components/ui/button";
 
 const COMMITMENTS = ["Quality food production", "Sustainable agriculture", "Food security", "Community empowerment"];
 
 export function HomeAbout() {
   return (
-    <section className="px-4 py-24 sm:px-6 sm:py-32 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-4">
-            <SectionHeading index="01" label="Who we are" title="Rooted in our *community.*" className="lg:max-w-xs" />
-          </div>
-          <div className="lg:col-span-8">
-            <RevealText
-              text="We believe that *good food starts with good soil* and a deep respect for nature. We see farmers as stewards of the earth."
-              className="font-serif text-3xl leading-[1.18] text-ink sm:text-4xl lg:text-[2.9rem]"
-            />
-          </div>
-        </div>
+    <section className="px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+        <ScalePhoto
+          src="/farm/piglets-resting.jpeg"
+          alt="Piglets resting at Tossy Farms"
+          sizes="(min-width: 1024px) 520px, 100vw"
+          className="relative aspect-4/5 rounded-3xl lg:col-span-5 lg:aspect-auto lg:min-h-[40rem]"
+        />
 
-        <div className="mt-20 grid grid-cols-1 gap-12 lg:mt-28 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5">
-            <RevealPhoto
-              src="/farm/sow-nursing-piglets.jpeg"
-              alt="A sow nursing her piglets at Tossy Farms"
-              caption="A sow nursing her piglets at the piggery"
-              sizes="(min-width: 1024px) 500px, 100vw"
-              className="aspect-4/5"
-            />
-          </div>
-
-          <div className="flex flex-col justify-end lg:col-span-6 lg:col-start-7">
-            <p data-aos="fade-up" className="text-base leading-relaxed text-ink/70 sm:text-lg">
+        <div className="lg:col-span-7 lg:py-6">
+          <SectionHeading title="Rooted in our community." />
+          <p data-aos="fade-up" className="mt-7 text-2xl leading-snug font-semibold text-brand-700 sm:text-3xl">
+            We believe that good food starts with good soil and a deep respect for nature. We see farmers as stewards of
+            the earth.
+          </p>
+          <div className="mt-7 max-w-2xl space-y-4 text-lg leading-relaxed text-ink/70">
+            <p data-aos="fade-up">
               Tossy Farms is a diversified, integrated agribusiness enterprise. Rooted in our community, we are
               dedicated to producing fresh, nutritious and responsibly sourced food while promoting farming practices
               that preserve the land for future generations.
             </p>
-            <p data-aos="fade-up" className="mt-5 text-base leading-relaxed text-ink/70 sm:text-lg">
+            <p data-aos="fade-up">
               Managed by experienced agricultural professionals and dedicated farm personnel, we combine practical
-              farming expertise, locally engineered solutions and efficient production processes to create value
-              across the agricultural value chain.
+              farming expertise, locally engineered solutions and efficient production processes to create value across
+              the agricultural value chain.
             </p>
+          </div>
 
-            <p data-aos="fade-up" className="mt-12 text-xs font-semibold tracking-[0.18em] text-ink/55 uppercase">
-              Committed to
-            </p>
-            <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 sm:gap-x-8">
-              {COMMITMENTS.map((item, index) => (
-                <li
-                  key={item}
-                  data-aos="fade-up"
-                  data-aos-delay={index * 60}
-                  className="flex items-baseline gap-3 border-t border-ink/15 py-4 text-ink"
-                >
-                  <span className="font-serif text-sm text-brand-700 italic">0{index + 1}</span>
-                  <span className="font-serif text-xl">{item}</span>
-                </li>
-              ))}
-            </ul>
+          <h3 data-aos="fade-up" className="mt-9 text-xl text-ink">
+            Committed to
+          </h3>
+          <ul className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+            {COMMITMENTS.map((item, index) => (
+              <li
+                key={item}
+                data-aos="fade-up"
+                data-aos-delay={index * 60}
+                className="flex items-center gap-3 text-lg font-semibold text-ink"
+              >
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
+                  <Check className="size-4" strokeWidth={3} aria-hidden />
+                </span>
+                {item}
+              </li>
+            ))}
+          </ul>
 
-            <Link
-              href="/about"
-              data-aos="fade-up"
-              className="group mt-10 inline-flex w-fit cursor-pointer items-center gap-2 border-b border-ink pb-1 text-sm font-semibold text-ink"
-            >
-              More about Tossy Farms
-              <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </Link>
+          <div data-aos="fade-up" className="mt-10">
+            <Button asChild size="lg">
+              <Link href="/about">
+                More about Tossy Farms
+                <ArrowRight />
+              </Link>
+            </Button>
           </div>
         </div>
       </div>

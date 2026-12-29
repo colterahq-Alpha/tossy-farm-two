@@ -14,10 +14,10 @@ import { cn } from "@/lib/utils";
 import { contactSchema, ENQUIRY_TYPES, type ContactFormValues } from "@/validations/contact-validation";
 
 const selectClassName =
-  "flex h-11 w-full cursor-pointer appearance-none rounded-md border border-input bg-cream/50 px-3.5 pr-10 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 aria-invalid:border-destructive md:text-sm";
+  "flex h-12 w-full cursor-pointer appearance-none rounded-xl border border-input bg-white px-3.5 pr-10 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 aria-invalid:border-destructive md:text-sm";
 
 export function ContactForm() {
-  // TODO: replace with useSendEnquiry() (service â†’ hook) once the API has an enquiry endpoint
+  // TODO: replace with useSendEnquiry() (service → hook) once the API has an enquiry endpoint
   const [isSending, setIsSending] = useState(false);
 
   const form = useForm<ContactFormValues>({

@@ -1,165 +1,172 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
+import { AosInit } from "@/components/aos-init";
 import { CtaBanner } from "@/components/cta-banner";
+import { FarmPhoto } from "@/components/farm-photo";
 import { IntegratedModelSection } from "@/components/integrated-model-section";
-import { RevealPhoto } from "@/components/motion/reveal-photo";
 import { PageHero } from "@/components/page-hero";
-import { CUSTOMER_SEGMENTS, OPERATIONS } from "@/lib/farm-content";
+import { CUSTOMER_SEGMENTS, OPERATIONS, type Operation } from "@/lib/farm-content";
 import { cn } from "@/lib/utils";
 
-export function ProductsView() {
-  const [active, setActive] = useState(OPERATIONS[0].slug);
+type PanelStyle = { span: string; tone: string; chip: string };
 
-  // Highlight the chapter crossing the middle of the viewport in the sticky index
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.find((entry) => entry.isIntersecting);
-        if (visible) setActive(visible.target.id);
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    OPERATIONS.forEach((operation) => {
-      const element = document.getElementById(operation.slug);
-      if (element) observer.observe(element);
-    });
-    return () => observer.disconnect();
-  }, []);
+const LIGHT_CHIP = "bg-white text-ink";
+const DARK_CHIP = "bg-white/15 text-white";
+
+// Panels for the operations without photos, in OPERATIONS order after the piggery: rows of 7+5 then 5+7 columns
+const PANELS: PanelStyle[] = [
+  { span: "lg:col-span-7", tone: "bg-brand-700 text-white", chip: DARK_CHIP },
+  { span: "lg:col-span-5", tone: "bg-mist text-ink", chip: LIGHT_CHIP },
+  { span: "lg:col-span-5", tone: "bg-mist text-ink", chip: LIGHT_CHIP },
+  { span: "lg:col-span-7", tone: "bg-brand-100 text-brand-950", chip: LIGHT_CHIP },
+  { span: "lg:col-span-7", tone: "bg-brand-950 text-white", chip: DARK_CHIP },
+  { span: "lg:col-span-5", tone: "bg-mist text-ink", chip: LIGHT_CHIP },
+  { span: "lg:col-span-5", tone: "bg-brand-100 text-brand-950", chip: LIGHT_CHIP },
+  { span: "lg:col-span-7", tone: "bg-brand-700 text-white", chip: DARK_CHIP },
+];
+
+function ItemChips({ operation, chip }: { operation: Operation; chip: string }) {
+  // A single item only repeats the summary
+  if (operation.items.length < 2) return null;
+
+  return (
+    <ul className="mt-6 flex flex-wrap gap-2">
+      {operation.items.map((item) => (
+        <li key={item} className={cn("rounded-full px-4 py-2 text-base font-semibold", chip)}>
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ProductsView() {
+  const withPhotos = OPERATIONS.filter((operation) => operation.images.length > 0);
+  const withoutPhotos = OPERATIONS.filter((operation) => operation.images.length == 0);
 
   return (
     <>
+      <AosInit />
       <PageHero
         label="Products"
-        title="Our products and *business operations.*"
+        title="Our products and business operations."
         description="Tossy Farms operates across multiple agricultural sectors, providing quality products to households, retailers, food businesses, farmers and institutional customers."
-        image={{
-          src: "/farm/weaners-group-2.jpeg",
-          alt: "Weaners in their pen at Tossy Farms",
-          caption: "Weaners at the piggery",
-        }}
+        image={{ src: "/farm/weaners-group-2.jpeg", alt: "Weaners in their pen at Tossy Farms" }}
       />
 
-      <section className="px-4 pt-16 sm:px-6 lg:px-8">
-        <div
-          data-aos="fade-up"
-          className="mx-auto flex max-w-7xl flex-col gap-3 border-y border-ink/15 py-5 sm:flex-row sm:items-baseline sm:gap-8"
-        >
-          <p className="shrink-0 text-xs font-semibold tracking-[0.18em] text-ink/55 uppercase">We supply</p>
-          <p className="font-serif text-xl text-ink sm:text-2xl">
-            {CUSTOMER_SEGMENTS.map((segment, index) => (
-              <span key={segment}>
-                {index > 0 && <span className="px-2 text-brand-700 italic sm:px-3">/</span>}
-                {segment}
-              </span>
-            ))}
-          </p>
-        </div>
-      </section>
+      <div className="px-4 pt-6 pb-20 sm:px-6 sm:pt-10 sm:pb-28 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <nav aria-label="Operations">
+            <ul className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-9">
+              {OPERATIONS.map((operation) => (
+                <li key={operation.slug} className="flex">
+                  <a
+                    href={`#${operation.slug}`}
+                    className="flex w-full cursor-pointer flex-col gap-3 rounded-2xl border border-border p-3 text-sm leading-tight font-semibold text-ink transition-colors hover:border-brand-700 hover:bg-brand-700 hover:text-white"
+                  >
+                    <operation.icon className="size-9" />
+                    {operation.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-      <div className="px-4 pt-10 pb-8 sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-12">
-          <aside className="hidden lg:col-span-3 lg:block">
-            <nav aria-label="Operations" className="sticky top-28 pt-16">
-              <p className="text-xs font-semibold tracking-[0.18em] text-ink/55 uppercase">Index</p>
-              <ol className="mt-5 space-y-1">
-                {OPERATIONS.map((operation, index) => (
-                  <li key={operation.slug}>
-                    <a
-                      href={`#${operation.slug}`}
-                      aria-current={active == operation.slug ? "true" : undefined}
-                      className={cn(
-                        "flex cursor-pointer items-center gap-3 py-1.5 text-sm transition-colors",
-                        active == operation.slug ? "text-ink" : "text-ink/45 hover:text-ink",
-                      )}
-                    >
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "size-1.5 rounded-full bg-lime-500 transition-opacity",
-                          active == operation.slug ? "opacity-100" : "opacity-0",
-                        )}
-                      />
-                      <span className="font-serif italic">{String(index + 1).padStart(2, "0")}</span>
-                      {operation.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          </aside>
+          <div className="mt-14 flex flex-col gap-4 sm:mt-20 lg:flex-row lg:items-baseline lg:gap-10">
+            <h2 data-aos="fade-up" className="shrink-0 text-3xl leading-none text-ink sm:text-4xl">
+              We supply
+            </h2>
+            <ul data-aos="fade-up" className="flex flex-wrap gap-x-7 gap-y-2 text-xl font-semibold text-brand-700 sm:text-2xl">
+              {CUSTOMER_SEGMENTS.map((segment) => (
+                <li key={segment}>{segment}</li>
+              ))}
+            </ul>
+          </div>
 
-          <div className="lg:col-span-9">
-            {OPERATIONS.map((operation, index) => (
+          <div className="mt-10 grid grid-cols-1 gap-3 sm:mt-14 sm:gap-4 lg:grid-cols-12">
+            {withPhotos.map((operation) => (
               <section
                 key={operation.slug}
                 id={operation.slug}
                 aria-labelledby={`${operation.slug}-title`}
-                className="scroll-mt-28 border-b border-ink/15 py-16 last:border-b-0 sm:py-20"
+                className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-12 lg:auto-rows-[18rem] lg:grid-cols-4"
               >
-                <div data-aos="fade-up" className="flex items-start justify-between gap-6">
-                  <span className="font-serif text-6xl leading-none text-brand-700 italic sm:text-7xl">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <operation.icon className="size-14 text-brand-700 sm:size-16" strokeWidth={1.1} />
-                </div>
-
-                <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-12">
-                  <div className="md:col-span-6">
-                    <h2
-                      id={`${operation.slug}-title`}
-                      data-aos="fade-up"
-                      className="text-4xl leading-[1.05] text-ink sm:text-5xl"
-                    >
+                <div className="relative col-span-2 flex min-h-[30rem] flex-col justify-between gap-10 overflow-hidden rounded-3xl p-6 text-white sm:p-9 lg:row-span-2 lg:min-h-0">
+                  <FarmPhoto
+                    src={operation.images[0].src}
+                    alt={operation.images[0].alt}
+                    sizes="(min-width: 1024px) 630px, 100vw"
+                    className="absolute inset-0"
+                  />
+                  <div aria-hidden className="absolute inset-0 bg-black/45" />
+                  <operation.icon className="relative size-20" strokeWidth={1.4} />
+                  <div className="relative">
+                    <h2 id={`${operation.slug}-title`} className="text-5xl leading-none sm:text-7xl">
                       {operation.title}
                     </h2>
-                    <p data-aos="fade-up" className="mt-5 max-w-md text-base leading-relaxed text-ink/65 sm:text-lg">
-                      {operation.summary}
-                    </p>
+                    <p className="mt-4 max-w-md text-lg leading-relaxed">{operation.summary}</p>
+                    <ItemChips operation={operation} chip="bg-white text-ink" />
                   </div>
-                  <ul className="md:col-span-6 md:pt-2">
-                    {operation.items.map((item, itemIndex) => (
-                      <li
-                        key={item}
-                        data-aos="fade-up"
-                        data-aos-delay={itemIndex * 60}
-                        className="flex items-baseline gap-4 border-t border-ink/15 py-4 last:border-b"
-                      >
-                        <span className="font-serif text-sm text-brand-700 italic">
-                          {String.fromCharCode(97 + itemIndex)}.
-                        </span>
-                        <span className="font-serif text-xl text-ink">{item}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
-
-                {operation.images.length > 0 && (
-                  <div className="mt-14 grid grid-cols-2 gap-4 sm:gap-6">
-                    {operation.images.slice(0, 4).map((image, imageIndex) => (
-                      <div key={image.src} className={imageIndex % 2 == 1 ? "mt-10" : undefined}>
-                        <RevealPhoto
-                          src={image.src}
-                          alt={image.alt}
-                          caption={image.alt}
-                          sizes="(min-width: 1024px) 440px, 50vw"
-                          className="aspect-4/5"
-                        />
-                      </div>
-                    ))}
+                {operation.images.slice(1, 4).map((image, index) => (
+                  <div
+                    key={image.src}
+                    data-aos="fade-up"
+                    data-aos-delay={index * 70}
+                    className={cn(
+                      "overflow-hidden rounded-3xl",
+                      // Last photo runs wide under the other two
+                      index == 2 ? "col-span-2 aspect-3/2 lg:aspect-auto" : "aspect-square lg:aspect-auto",
+                    )}
+                  >
+                    <FarmPhoto
+                      src={image.src}
+                      alt={image.alt}
+                      sizes={index == 2 ? "(min-width: 1024px) 630px, 100vw" : "(min-width: 1024px) 310px, 50vw"}
+                      className="size-full"
+                    />
                   </div>
-                )}
+                ))}
               </section>
             ))}
+
+            {withoutPhotos.map((operation, index) => {
+              const { span, tone, chip } = PANELS[index % PANELS.length];
+              return (
+                // The anchor stays off the animated element, or jumps land short
+                <section
+                  key={operation.slug}
+                  id={operation.slug}
+                  aria-labelledby={`${operation.slug}-title`}
+                  className={cn("flex", span)}
+                >
+                  <div
+                    data-aos="fade-up"
+                    data-aos-delay={(index % 2) * 80}
+                    className={cn("flex w-full flex-col justify-between gap-10 rounded-3xl p-6 sm:p-9 lg:min-h-96", tone)}
+                  >
+                    <operation.icon className="size-20 sm:size-28" strokeWidth={1.2} />
+                    <div>
+                      <h2 id={`${operation.slug}-title`} className="text-4xl leading-none text-balance sm:text-5xl">
+                        {operation.title}
+                      </h2>
+                      <p className="mt-4 max-w-xl text-lg leading-relaxed">{operation.summary}</p>
+                      <ItemChips operation={operation} chip={chip} />
+                    </div>
+                  </div>
+                </section>
+              );
+            })}
           </div>
         </div>
       </div>
 
-      <IntegratedModelSection />
+      <div className="border-t border-border">
+        <IntegratedModelSection />
+      </div>
 
       <CtaBanner
-        title="Buy our produce, *fresh from the farm.*"
+        title="Buy our produce, fresh from the farm."
         description="For product enquiries, bulk orders and supply to retailers, food businesses and institutions, get in touch with our team."
         primary={{ label: "Make a product enquiry", href: "/contact" }}
         secondary={{ label: "Become a buyer or partner", href: "/partnerships" }}

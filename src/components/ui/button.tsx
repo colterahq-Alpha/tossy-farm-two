@@ -9,17 +9,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-brand-900 text-cream hover:bg-brand-700",
+        default: "bg-brand-900 text-white hover:bg-brand-700",
         lime: "bg-lime-500 text-brand-950 hover:bg-lime-400",
-        outline: "border border-ink/20 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-cream",
-        cream: "bg-cream text-brand-950 hover:bg-lime-400",
-        ghostLight: "border border-cream/30 bg-transparent text-cream hover:border-cream hover:bg-cream hover:text-brand-950",
+        outline: "border border-ink/25 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-white",
+        white: "bg-white text-brand-950 hover:bg-brand-100",
+        ghostLight: "border border-white/50 bg-transparent text-white hover:border-white hover:bg-white hover:text-brand-950",
         link: "text-brand-700 underline-offset-4 hover:underline",
       },
       size: {
         default: "h-11 px-6",
-        sm: "h-9 px-4",
-        lg: "h-13 px-7 text-[0.95rem]",
+        sm: "h-11 px-5",
+        lg: "h-14 px-7 text-base",
         icon: "size-10",
       },
     },

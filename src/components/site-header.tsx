@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { CONTACT, NAV_LINKS, SITE } from "@/lib/farm-content";
@@ -14,152 +14,119 @@ function isActive(pathname: string, href: string) {
   return href == "/" ? pathname == "/" : pathname.startsWith(href);
 }
 
-function Wordmark({ tone = "dark" }: { tone?: "dark" | "light" }) {
+function Logo() {
   return (
-    <span className="leading-none">
-      <span
-        className={cn(
-          "block font-brand text-[1.05rem] font-extrabold tracking-tight",
-          tone == "dark" ? "text-brand-800" : "text-cream",
-        )}
-      >
-        TOSSY
+    <>
+      <Image src="/images/logo-mark.png" alt="" width={325} height={273} loading="eager" className="h-9 w-auto" />
+      <span className="font-brand leading-none">
+        <span className="block text-[1.05rem] font-extrabold tracking-tight text-brand-700">TOSSY</span>
+        <span className="block text-[0.6rem] font-bold tracking-[0.34em] text-brand-700">FARMS</span>
       </span>
-      <span
-        className={cn(
-          "block font-brand text-[0.6rem] font-bold tracking-[0.34em]",
-          tone == "dark" ? "text-lime-600" : "text-lime-400",
-        )}
-      >
-        FARMS
-      </span>
-    </span>
+    </>
   );
 }
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const lastY = useRef(0);
+  const openButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
 
-  // Hide while scrolling down, show again on any scroll up
+  // While the menu is open: lock page scroll, keep focus inside, and close on Escape or on reaching desktop width
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 12);
-      setHidden(y > 160 && y > lastY.current);
-      lastY.current = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (!menuOpen) return;
 
-  // Lock page scroll behind the full-screen menu; Escape closes it
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    const onKey = (event: KeyboardEvent) => event.key == "Escape" && setMenuOpen(false);
+    const trigger = openButton.current;
+    const page = document.querySelectorAll<HTMLElement>("main, footer, header");
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const close = () => setMenuOpen(false);
+    const onKey = (event: KeyboardEvent) => event.key == "Escape" && close();
+
+    document.body.style.overflow = "hidden";
+    page.forEach((element) => (element.inert = true));
+    closeButton.current?.focus();
     window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", close);
+
     return () => {
       document.body.style.overflow = "";
+      page.forEach((element) => (element.inert = false));
       window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", close);
+      trigger?.focus({ preventScroll: true });
     };
   }, [menuOpen]);
 
   return (
     <>
-      <header
-        className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-transform duration-500 ease-out",
-          hidden && !menuOpen && "-translate-y-full",
-        )}
-      >
-        <div
-          className={cn(
-            "border-b transition-colors duration-300",
-            scrolled ? "border-ink/10 bg-cream/85 backdrop-blur-md" : "border-transparent bg-transparent",
-          )}
-        >
-          <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
-            <Link href="/" className="flex cursor-pointer items-center gap-3" aria-label={`${SITE.name} home`}>
-              <Image src="/images/logo-mark.png" alt="" width={325} height={273} className="h-9 w-auto" />
-              <Wordmark />
-            </Link>
+      <header className="pointer-events-none fixed inset-x-0 top-4 z-50 px-4 sm:top-6 sm:px-6 lg:px-8">
+        <div className="pointer-events-auto mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 rounded-full border border-ink/10 bg-white pr-2.5 pl-5">
+          <Link href="/" className="flex cursor-pointer items-center gap-2.5" aria-label={`${SITE.name} home`}>
+            <Logo />
+          </Link>
 
-            <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
-              {NAV_LINKS.map((link) => {
-                const active = isActive(pathname, link.href);
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "group relative flex cursor-pointer items-center gap-2 text-sm font-medium transition-colors",
-                      active ? "text-ink" : "text-ink/60 hover:text-ink",
-                    )}
-                  >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "size-1.5 rounded-full bg-lime-500 transition-opacity",
-                        active ? "opacity-100" : "opacity-0 group-hover:opacity-40",
-                      )}
-                    />
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            <div className="hidden lg:block">
-              <Button asChild size="sm">
-                <Link href="/contact">
-                  Visit the farm
-                  <ArrowUpRight />
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+            {NAV_LINKS.map((link) => {
+              const active = isActive(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "cursor-pointer rounded-full px-4 py-2 text-[0.95rem] font-semibold transition-colors",
+                    active ? "bg-brand-100 text-brand-800" : "text-ink/75 hover:bg-mist hover:text-ink",
+                  )}
+                >
+                  {link.label}
                 </Link>
-              </Button>
-            </div>
+              );
+            })}
+          </nav>
 
-            <button
-              type="button"
-              className="flex cursor-pointer items-center gap-2.5 rounded-full border border-ink/15 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink lg:hidden"
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-              onClick={() => setMenuOpen(true)}
-            >
-              Menu
-              <span aria-hidden className="flex w-4 flex-col gap-1">
-                <span className="h-px w-full bg-ink" />
-                <span className="h-px w-2/3 bg-ink" />
-              </span>
-            </button>
-          </div>
+          <Button asChild variant="lime" size="sm" className="hidden lg:inline-flex">
+            <Link href="/contact">Visit the farm</Link>
+          </Button>
+
+          <button
+            ref={openButton}
+            type="button"
+            className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-lime-500 text-brand-950 transition-colors hover:bg-lime-400 lg:hidden"
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu className="size-5" />
+          </button>
         </div>
       </header>
 
-      {/* Full-screen mobile menu: a sibling of the header so transforms and blur don't trap it */}
+      {/* Full-screen mobile menu */}
       <div
         id="mobile-menu"
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
+        inert={!menuOpen}
         className={cn(
-          "fixed inset-0 z-[60] flex flex-col bg-brand-950 text-cream transition-[opacity,visibility] duration-300 lg:hidden",
-          menuOpen ? "visible opacity-100" : "invisible opacity-0",
+          "fixed inset-0 z-60 flex flex-col overflow-y-auto bg-brand-950 px-4 pt-4 pb-8 text-white transition-opacity duration-300 sm:px-6 sm:pt-6 lg:hidden",
+          menuOpen ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       >
-        <div className="flex h-20 items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex cursor-pointer items-center gap-3" onClick={() => setMenuOpen(false)}>
-            <span className="flex size-10 items-center justify-center rounded-full bg-cream p-1">
-              <Image src="/images/logo-mark.png" alt="" width={325} height={273} className="h-auto w-full" />
-            </span>
-            <Wordmark tone="light" />
+        <div className="flex h-16 shrink-0 items-center justify-between rounded-full bg-white pr-2.5 pl-5">
+          <Link
+            href="/"
+            className="flex cursor-pointer items-center gap-2.5"
+            aria-label={`${SITE.name} home`}
+            onClick={() => setMenuOpen(false)}
+          >
+            <Logo />
           </Link>
           <button
+            ref={closeButton}
             type="button"
-            className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-cream/20 transition-colors hover:border-cream"
+            className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-brand-950 text-white transition-colors hover:bg-brand-800"
             aria-label="Close menu"
             onClick={() => setMenuOpen(false)}
           >
@@ -167,33 +134,45 @@ export function SiteHeader() {
           </button>
         </div>
 
-        <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-4 pt-8 sm:px-6">
-          <ol>
-            {NAV_LINKS.map((link, index) => {
+        <nav aria-label="Mobile" className="my-auto py-8">
+          <ul className="space-y-1">
+            {NAV_LINKS.map((link) => {
               const active = isActive(pathname, link.href);
               return (
-                <li key={link.href} className="border-b border-cream/10">
+                <li key={link.href}>
                   <Link
                     href={link.href}
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMenuOpen(false)}
-                    className="flex cursor-pointer items-baseline gap-5 py-4"
+                    className={cn(
+                      "block cursor-pointer py-1.5 font-display text-[2.6rem] leading-none font-extrabold tracking-[-0.035em] transition-colors font-stretch-108%",
+                      active ? "text-lime-500" : "text-white hover:text-lime-400",
+                    )}
                   >
-                    <span className="font-serif text-sm text-lime-400 italic">{String(index + 1).padStart(2, "0")}</span>
-                    <span className={cn("font-serif text-4xl", active ? "text-lime-400" : "text-cream")}>
-                      {link.label}
-                    </span>
+                    {link.label}
                   </Link>
                 </li>
               );
             })}
-          </ol>
+          </ul>
         </nav>
 
-        <div className="space-y-1 px-4 py-8 text-sm text-cream/60 sm:px-6">
-          <p className="font-serif text-lg text-cream italic">{SITE.tagline}</p>
-          <p>{CONTACT.email ?? "—"}</p>
-          <p>{CONTACT.phone ?? "—"}</p>
+        <div className="shrink-0">
+          <Button asChild variant="lime" size="lg" className="w-full">
+            <Link href="/contact" onClick={() => setMenuOpen(false)}>
+              Visit the farm
+            </Link>
+          </Button>
+          <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <dt className="text-white/65">Telephone</dt>
+              <dd className="mt-0.5 font-semibold">{CONTACT.phone ?? "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-white/65">Email</dt>
+              <dd className="mt-0.5 font-semibold break-words">{CONTACT.email ?? "—"}</dd>
+            </div>
+          </dl>
         </div>
       </div>
     </>

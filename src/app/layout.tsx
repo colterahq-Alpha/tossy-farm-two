@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "react-hot-toast";
 
 import { cn } from "@/lib/utils";
@@ -7,24 +7,28 @@ import { ReactQueryProvider } from "@/providers/react-query-provider";
 
 import "./globals.css";
 
-// Editorial serif for headlines and statements
-const editorial = Fraunces({
-  variable: "--font-editorial",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
+// Fonts are stored in app/fonts (latin subsets from Google Fonts), so dev and builds work without reaching Google
+
+// Archivo, for headlines: the width axis lets us set it slightly wide, like the logo lettering
+const heading = localFont({
+  src: "./fonts/archivo.woff2",
+  variable: "--font-heading",
+  weight: "100 900",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
-const body = Plus_Jakarta_Sans({
+// Figtree
+const body = localFont({
+  src: "./fonts/figtree.woff2",
   variable: "--font-body",
-  subsets: ["latin"],
+  weight: "300 900",
 });
 
-// Only for the TOSSY FARMS wordmark, to match the logo
-const wordmark = Montserrat({
+// Montserrat, only for the TOSSY FARMS wordmark, to match the logo
+const wordmark = localFont({
+  src: "./fonts/montserrat.woff2",
   variable: "--font-wordmark",
-  subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {
@@ -43,7 +47,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={cn(editorial.variable, body.variable, wordmark.variable)}>
+    // data-scroll-behavior: lets Next switch off smooth scrolling while it jumps to the top of a new page
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={cn(heading.variable, body.variable, wordmark.variable)}
+    >
       <body className="min-h-dvh antialiased">
         <ReactQueryProvider>
           <Toaster position="top-center" toastOptions={{ duration: 3000 }} />

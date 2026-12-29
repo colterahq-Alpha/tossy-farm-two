@@ -1,6 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { CONTACT, NAV_LINKS, OPERATIONS, SITE } from "@/lib/farm-content";
 
 const CONTACT_ROWS = [
@@ -10,6 +11,9 @@ const CONTACT_ROWS = [
   { label: "Social media", value: CONTACT.social },
 ];
 
+const headingClass = "text-lg tracking-tight text-white";
+const linkClass = "inline-block cursor-pointer py-1.5 transition-colors hover:text-lime-400";
+
 // cacheComponents forbids reading the time during prerender unless it is inside a cached function
 async function CopyrightYear() {
   "use cache";
@@ -18,86 +22,81 @@ async function CopyrightYear() {
 
 export function SiteFooter() {
   return (
-    <footer className="overflow-hidden bg-brand-950 text-cream/65">
-      <div className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 border-b border-cream/10 pb-16 lg:grid-cols-12">
-          <p className="font-serif text-4xl leading-[1.08] text-cream sm:text-5xl lg:col-span-7">
-            Healthy food. Healthy land. <em className="text-lime-400">Healthy community.</em>
-          </p>
-          <div className="lg:col-span-4 lg:col-start-9 lg:pt-2">
-            <p className="text-sm leading-relaxed">
-              For product enquiries, farm visits, training programmes, partnerships and investment opportunities.
+    <footer className="px-2 pb-2 sm:px-3 sm:pb-3">
+      <div className="rounded-3xl bg-brand-950 text-white/75">
+        <div className="mx-auto max-w-page px-4 pt-14 pb-8 sm:px-6 sm:pt-20 lg:px-8">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <Link
+                href="/"
+                aria-label={`${SITE.name} home`}
+                className="inline-flex cursor-pointer rounded-3xl bg-white p-5"
+              >
+                <Image src="/images/logo-full.png" alt="" width={325} height={418} className="h-28 w-auto" />
+              </Link>
+              <p className="mt-8 max-w-sm font-display text-3xl leading-tight font-extrabold tracking-[-0.03em] text-white font-stretch-108%">
+                {/* One sentence per line */}
+                {SITE.motto.split(/(?<=\.) /).map((sentence) => (
+                  <span key={sentence} className="block">
+                    {sentence}
+                  </span>
+                ))}
+              </p>
+              <p className="mt-5 max-w-sm leading-relaxed">
+                For product enquiries, farm visits, training programmes, partnerships and investment opportunities.
+              </p>
+              <Button asChild variant="lime" className="mt-6">
+                <Link href="/contact">Get in touch</Link>
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:col-span-7">
+              <div>
+                <h2 className={headingClass}>Explore</h2>
+                <ul className="mt-3">
+                  {NAV_LINKS.map((link) => (
+                    <li key={link.href}>
+                      <Link href={link.href} className={linkClass}>
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h2 className={headingClass}>What we produce</h2>
+                <ul className="mt-3">
+                  {OPERATIONS.map((operation) => (
+                    <li key={operation.slug}>
+                      <Link href={`/products#${operation.slug}`} className={linkClass}>
+                        {operation.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="col-span-2 sm:col-span-1">
+                <h2 className={headingClass}>Contact</h2>
+                <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-1">
+                  {CONTACT_ROWS.map((row) => (
+                    <div key={row.label}>
+                      <dt className="text-sm text-white/65">{row.label}</dt>
+                      <dd className="font-semibold break-words text-white">{row.value ?? "—"}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-14 flex flex-col gap-2 border-t border-white/15 pt-6 text-sm sm:flex-row sm:justify-between">
+            <p>
+              &copy; <CopyrightYear /> {SITE.name}. All rights reserved.
             </p>
-            <Link
-              href="/contact"
-              className="group mt-6 inline-flex cursor-pointer items-center gap-2 border-b border-lime-400 pb-1 text-sm font-semibold text-cream"
-            >
-              Get in touch
-              <ArrowUpRight className="size-4 text-lime-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </Link>
+            <p>{SITE.tagline}</p>
           </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-10 py-14 md:grid-cols-4">
-          <div>
-            <h2 className="font-sans text-xs font-semibold tracking-[0.18em] text-cream/40 uppercase">Explore</h2>
-            <ul className="mt-5 space-y-3 text-sm">
-              {NAV_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="cursor-pointer transition-colors hover:text-cream">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="md:col-span-2">
-            <h2 className="font-sans text-xs font-semibold tracking-[0.18em] text-cream/40 uppercase">
-              What we produce
-            </h2>
-            <ul className="mt-5 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-              {OPERATIONS.map((operation) => (
-                <li key={operation.slug}>
-                  <Link
-                    href={`/products#${operation.slug}`}
-                    className="cursor-pointer transition-colors hover:text-cream"
-                  >
-                    {operation.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="col-span-2 md:col-span-1">
-            <h2 className="font-sans text-xs font-semibold tracking-[0.18em] text-cream/40 uppercase">Contact</h2>
-            <dl className="mt-5 space-y-3 text-sm">
-              {CONTACT_ROWS.map((row) => (
-                <div key={row.label}>
-                  <dt className="text-xs text-cream/40">{row.label}</dt>
-                  <dd className="text-cream">{row.value ?? "—"}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2 border-t border-cream/10 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            &copy; <CopyrightYear /> {SITE.name}. All rights reserved.
-          </p>
-          <p className="font-serif text-sm text-cream/80 italic">{SITE.tagline}</p>
         </div>
       </div>
-
-      {/* Oversized wordmark that bleeds off the bottom edge */}
-      <p
-        aria-hidden
-        className="mb-[-0.16em] text-center font-brand text-[12.4vw] leading-none font-extrabold tracking-tighter whitespace-nowrap text-brand-900 select-none"
-      >
-        TOSSY FARMS
-      </p>
     </footer>
   );
 }

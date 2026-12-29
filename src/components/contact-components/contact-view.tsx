@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
+import { AosInit } from "@/components/aos-init";
 import { ContactForm } from "@/components/contact-components/contact-form";
 import { PageHero } from "@/components/page-hero";
 import { SectionHeading } from "@/components/section-heading";
@@ -24,64 +25,61 @@ const CONTACT_ROWS = [
 export function ContactView() {
   return (
     <>
+      <AosInit />
       <PageHero
         label="Contact"
-        title="Visit our farm and *experience the difference.*"
+        title="Visit our farm and experience the difference."
         description="We invite you to experience Tossy Farms, explore our agricultural operations, discover our products and become part of our growing agricultural community."
-        image={{ src: "/farm/pig-sunlit.jpeg", alt: "A pig in a sunlit pen at Tossy Farms", caption: "A pig in a sunlit pen at the piggery" }}
+        image={{ src: "/farm/pig-sunlit.jpeg", alt: "A pig in a sunlit pen at Tossy Farms" }}
       />
 
-      <section id="enquiry" className="scroll-mt-24 px-4 py-24 sm:px-6 sm:py-32 lg:px-8">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-16 lg:grid-cols-12 lg:gap-12">
+      <section className="px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <SectionHeading
-              index="01"
-              label="Get in touch"
-              title="Let's *talk.*"
+              title="Let's talk."
               description="For product enquiries, farm visits, training programmes, partnerships and investment opportunities:"
             />
 
-            <ul className="mt-12">
+            <ul className="mt-8 space-y-3">
               {QUICK_ACTIONS.map((action, index) => (
                 <li key={action.label} data-aos="fade-up" data-aos-delay={index * 70}>
                   <Link
                     href={action.href}
-                    className="group flex cursor-pointer items-center justify-between gap-6 border-t border-ink/15 py-5"
+                    className="group flex cursor-pointer items-center justify-between gap-5 rounded-3xl bg-brand-100 p-5 text-brand-950 transition-colors hover:bg-brand-200 sm:px-6"
                   >
                     <span>
-                      <span className="block font-serif text-2xl text-ink transition-colors group-hover:text-brand-700">
-                        {action.label}
-                      </span>
-                      <span className="mt-1 block text-sm text-ink/55">{action.text}</span>
+                      <span className="block text-xl font-bold">{action.label}</span>
+                      <span className="mt-0.5 block text-brand-950/75">{action.text}</span>
                     </span>
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors group-hover:border-brand-900 group-hover:bg-brand-900 group-hover:text-cream">
-                      <ArrowUpRight className="size-4" />
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-900 text-white">
+                      <ArrowUpRight className="size-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </span>
                   </Link>
                 </li>
               ))}
             </ul>
 
-            <dl className="mt-12 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-ink/15 pt-8">
+            <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6">
               {CONTACT_ROWS.map((row) => (
                 <div key={row.label} data-aos="fade-up">
-                  <dt className="text-xs font-semibold tracking-[0.18em] text-ink/50 uppercase">{row.label}</dt>
-                  <dd className="mt-2 font-serif text-lg text-ink">{row.value ?? "—"}</dd>
+                  <dt className="text-ink/65">{row.label}</dt>
+                  <dd className="mt-1 text-xl font-bold break-words text-ink">{row.value ?? "—"}</dd>
                 </div>
               ))}
             </dl>
 
-            <p data-aos="fade-up" className="mt-12 font-serif text-lg text-brand-700 italic">
+            <p data-aos="fade-up" className="mt-10 text-lg font-semibold text-balance text-brand-700">
               {SITE.name}: {SITE.motto}
             </p>
           </div>
 
-          <div className="lg:col-span-6 lg:col-start-7" data-aos="fade-up">
-            <div className="rounded-sm border border-ink/10 bg-white p-6 sm:p-10">
-              <p className="text-xs font-semibold tracking-[0.18em] text-brand-700 uppercase">Enquiry form</p>
-              <h2 className="mt-3 text-4xl text-ink">Send us a message</h2>
-              <p className="mt-3 text-sm text-ink/60">We&apos;ll get back to you as soon as possible.</p>
-              <div className="mt-10">
+          {/* The anchor stays off the animated element, or jumps land short */}
+          <div id="enquiry" className="lg:col-span-7">
+            <div data-aos="fade-up" className="rounded-3xl bg-mist p-5 sm:p-10">
+              <h2 className="text-4xl leading-none text-ink sm:text-5xl">Send us a message</h2>
+              <p className="mt-4 text-lg text-ink/70">We&apos;ll get back to you as soon as possible.</p>
+              <div className="mt-8">
                 <ContactForm />
               </div>
             </div>

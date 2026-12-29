@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
@@ -9,87 +6,96 @@ import { SectionHeading } from "@/components/section-heading";
 import { OPERATIONS } from "@/lib/farm-content";
 import { cn } from "@/lib/utils";
 
+type TileStyle = { size: "large" | "wide" | "small"; tone: string };
+
+// 16 cells on a 4-column grid. Same order as OPERATIONS; the first (piggery) carries the photo.
+const TILES: TileStyle[] = [
+  { size: "large", tone: "bg-brand-950 text-white" },
+  { size: "wide", tone: "bg-lime-500 text-brand-950" },
+  { size: "small", tone: "bg-brand-700 text-white" },
+  { size: "small", tone: "bg-white text-ink" },
+  { size: "small", tone: "bg-white text-ink" },
+  { size: "small", tone: "bg-brand-950 text-white" },
+  { size: "wide", tone: "bg-brand-100 text-brand-950" },
+  { size: "wide", tone: "bg-white text-ink" },
+  { size: "wide", tone: "bg-brand-700 text-white" },
+];
+
+const SIZES = {
+  large: "col-span-2 row-span-2 min-h-96",
+  wide: "col-span-2 min-h-56",
+  small: "min-h-48",
+};
+
 export function HomeOperations() {
-  const [active, setActive] = useState(0);
-
   return (
-    <section className="bg-sand/50 px-4 py-24 sm:px-6 sm:py-32 lg:px-8">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-28">
-            <SectionHeading
-              index="02"
-              label="What we do"
-              title="Our products and *business operations.*"
-              description="Quality products for households, retailers, food businesses, farmers and institutional customers."
-            />
+    <section className="bg-mist px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeading
+          title="Our products and business operations."
+          description="Quality products for households, retailers, food businesses, farmers and institutional customers."
+        />
 
-            {/* Preview of the hovered operation (desktop only) */}
-            <div data-aos="fade-up" className="relative mt-12 hidden aspect-5/4 overflow-hidden rounded-sm bg-brand-900 lg:block">
-              {OPERATIONS.map((operation, index) => {
-                const photo = operation.images[0];
-                return (
-                  <div
-                    key={operation.slug}
-                    aria-hidden={index != active}
-                    className={cn(
-                      "absolute inset-0 transition-opacity duration-500",
-                      index == active ? "opacity-100" : "opacity-0",
-                    )}
-                  >
-                    {photo ? (
-                      <FarmPhoto src={photo.src} alt={photo.alt} sizes="480px" className="size-full" />
-                    ) : (
-                      <div className="flex size-full items-center justify-center">
-                        <operation.icon className="size-40 text-cream" strokeWidth={0.9} />
-                      </div>
-                    )}
-                    <p className="absolute bottom-0 left-0 bg-cream px-4 py-2.5 font-serif text-lg text-ink">
-                      {operation.title}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <ul className="mt-10 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-4 lg:auto-rows-[minmax(15rem,auto)] lg:grid-cols-4">
+          {OPERATIONS.map((operation, index) => {
+            const { size, tone } = TILES[index];
+            const photo = operation.images[0];
+            const roomy = size != "small";
 
-        <ol className="lg:col-span-7" onMouseLeave={() => setActive(0)}>
-          {OPERATIONS.map((operation, index) => (
-            <li key={operation.slug} data-aos="fade-up" data-aos-delay={(index % 3) * 60}>
-              <Link
-                href={`/products#${operation.slug}`}
-                onMouseEnter={() => setActive(index)}
-                onFocus={() => setActive(index)}
-                className="group grid cursor-pointer grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 border-t border-ink/15 py-6 sm:grid-cols-[3.5rem_1fr_auto] sm:py-7"
-              >
-                <span className="font-serif text-base text-brand-700 italic">{String(index + 1).padStart(2, "0")}</span>
-                <span className="min-w-0">
-                  <span className="flex items-center gap-3">
-                    <operation.icon className="size-7 shrink-0 text-brand-700 lg:hidden" />
+            return (
+              <li key={operation.slug} data-aos="fade-up" data-aos-delay={(index % 4) * 70} className={cn("flex", SIZES[size])}>
+                <Link
+                  href={`/products#${operation.slug}`}
+                  className={cn(
+                    "group relative flex w-full cursor-pointer flex-col justify-between gap-6 overflow-hidden rounded-3xl p-4 sm:p-6",
+                    tone,
+                  )}
+                >
+                  {photo && (
+                    <>
+                      <FarmPhoto
+                        src={photo.src}
+                        alt={photo.alt}
+                        sizes="(min-width: 1024px) 630px, 100vw"
+                        className="absolute inset-0 transition-transform duration-700 ease-out motion-safe:group-hover:scale-105"
+                      />
+                      <span aria-hidden className="absolute inset-0 bg-black/40" />
+                    </>
+                  )}
+
+                  <span className="relative flex items-start justify-between gap-3">
+                    <operation.icon
+                      className={cn("shrink-0", roomy ? "size-16 sm:size-20" : "size-14 sm:size-18")}
+                      strokeWidth={1.4}
+                    />
+                    <ArrowUpRight
+                      className="size-6 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden
+                    />
+                  </span>
+
+                  <span className="relative block">
                     <span
                       className={cn(
-                        "block font-serif text-2xl leading-tight transition-all duration-300 sm:text-4xl",
-                        index == active ? "text-brand-700 lg:translate-x-2" : "text-ink",
+                        "block font-display leading-none font-extrabold tracking-[-0.035em] font-stretch-108%",
+                        size == "large" && "text-5xl sm:text-7xl",
+                        size == "wide" && "text-3xl sm:text-4xl",
+                        size == "small" && "text-lg leading-tight sm:text-2xl",
                       )}
                     >
                       {operation.title}
                     </span>
+                    {roomy && (
+                      <span className={cn("mt-3 block leading-snug", size == "large" ? "text-lg" : "text-base")}>
+                        {operation.items.join(", ")}
+                      </span>
+                    )}
                   </span>
-                  <span className="mt-2 block truncate text-sm text-ink/55">{operation.items.join(" · ")}</span>
-                </span>
-                <span
-                  className={cn(
-                    "flex size-11 items-center justify-center rounded-full border transition-colors duration-300",
-                    index == active ? "border-brand-900 bg-brand-900 text-cream" : "border-ink/15 text-ink",
-                  )}
-                >
-                  <ArrowUpRight className="size-4" />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );
